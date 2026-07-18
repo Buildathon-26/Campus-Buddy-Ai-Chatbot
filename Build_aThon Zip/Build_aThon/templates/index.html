@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCRIT Campus Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">F</div>
+                <div>
+                    <h1>FCRIT</h1>
+                    <p>Campus Assistant</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#services">Services</a>
+                <a href="#chat">Chat</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </header>
+
+        <main class="hero-section">
+            <section class="hero-copy">
+                <p class="eyebrow">Welcome to your digital campus guide</p>
+                <h2>Find everything you need at Fr. Conceicao Rodrigues Institute of Technology.</h2>
+                <p class="hero-text">Ask about admissions, courses, placements, fees, hostel life, and campus support in a single place.</p>
+
+                <div class="quick-actions" id="quickActions">
+                    <button data-query="admission">Admissions</button>
+                    <button data-query="courses">Courses</button>
+                    <button data-query="placement">Placements</button>
+                    <button data-query="fees">Fees</button>
+                    <button data-query="hostel">Hostel</button>
+                    <button data-query="contact">Contact</button>
+                </div>
+            </section>
+
+            <section class="chat-card" id="chat">
+                <div class="chat-card-header">
+                    <div>
+                        <h3>Ask the chatbot</h3>
+                        <p>Instant answers for students and parents</p>
+                    </div>
+                    <div class="status-pill">Online</div>
+                </div>
+
+                <div class="chat-window" id="chatMessages">
+                    <div class="message bot">
+                        <span>Hello! Welcome to the FCRIT Chatbot. How can I help you today?</span>
+                    </div>
+                </div>
+
+                <form class="chat-input" onsubmit="event.preventDefault(); sendMessage();">
+                    <input type="text" id="msg" placeholder="Type your question here..." autocomplete="off">
+                    <button type="submit">Send</button>
+                </form>
+            </section>
+        </main>
+
+        <section class="services-section" id="services">
+            <div class="service-card">
+                <div class="icon-box">💬</div>
+                <h4>Chat Support</h4>
+                <p>Get quick help with common campus questions.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box">🎓</div>
+                <h4>Admissions</h4>
+                <p>Learn about application steps and admission details.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box">🏢</div>
+                <h4>Placements</h4>
+                <p>Explore recruiter visits and placement opportunities.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box">📚</div>
+                <h4>Library</h4>
+                <p>Know the library timings and student services.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box">🧠</div>
+                <h4>Courses</h4>
+                <p>Discover programs across departments and streams.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box">☎️</div>
+                <h4>Contact</h4>
+                <p>Reach out to the college office with ease.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer" id="contact">
+        <div>
+            <h3>FCRIT</h3>
+            <p>Fr. Conceicao Rodrigues Institute of Technology</p>
+        </div>
+        <div>
+            <h4>Contact</h4>
+            <p>+91 22 2777 1000</p>
+        </div>
+        <div>
+            <h4>Follow</h4>
+            <div class="social-links">
+                <a href="#">Instagram</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">YouTube</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const input = document.getElementById("msg");
+        const chatMessages = document.getElementById("chatMessages");
+
+        function appendMessage(text, sender) {
+            const bubble = document.createElement("div");
+            bubble.className = `message ${sender}`;
+            bubble.innerHTML = `<span>${text}</span>`;
+            chatMessages.appendChild(bubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            const typing = document.createElement("div");
+            typing.className = "message bot typing";
+            typing.innerHTML = "<span>Typing...</span>";
+            typing.id = "typingIndicator";
+            chatMessages.appendChild(typing);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById("typingIndicator");
+            if (typing) typing.remove();
+        }
+
+        function sendMessage(messageText = null) {
+            const message = (messageText || input.value).trim();
+            if (!message) return;
+
+            appendMessage(message, "user");
+            input.value = "";
+            showTyping();
+
+            fetch("/get", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "msg=" + encodeURIComponent(message)
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeTyping();
+                appendMessage(data, "bot");
+            })
+            .catch(() => {
+                removeTyping();
+                appendMessage("Sorry, I could not reach the assistant right now.", "bot");
+            });
+        }
+
+        document.querySelectorAll("[data-query]").forEach(button => {
+            button.addEventListener("click", () => sendMessage(button.getAttribute("data-query")));
+        });
+    </script>
+</body>
+</html>
